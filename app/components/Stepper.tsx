@@ -4,10 +4,17 @@ import { SPORTS } from '@/lib/constants/sports';
 import SportGrid from './SportGrid';
 import SelectionDisplay from './SelectionDisplay';
 import PhotoUpload from './PhotoUpload';
+import PlayerInfoForm from './PlayerInfoForm';
 import ResultDisplay from './ResultDisplay';
 import JobProgress from './JobProgress';
 import Loader from './Loader';
 import { SparklesIcon, ArrowLeftIcon, ArrowRightIcon, CheckIcon, ShuffleIcon } from './icons';
+
+interface PlayerInfo {
+  name: string;
+  jerseyNumber?: number;
+  teamName?: string;
+}
 
 interface StepperProps {
   currentStep: number;
@@ -16,6 +23,8 @@ interface StepperProps {
   onSelectSport: (sport: Sport) => void;
   userPhoto: string | null;
   onPhotoSelect: (photo: string | null) => void;
+  playerInfo: PlayerInfo;
+  onPlayerInfoChange: (playerInfo: PlayerInfo) => void;
   generatedResult: GeneratedResult | null;
   onGenerateSportsCard: () => void;
   onGenerateVideo: () => void;
@@ -35,6 +44,8 @@ const Stepper: React.FC<StepperProps> = ({
   onSelectSport,
   userPhoto,
   onPhotoSelect,
+  playerInfo,
+  onPlayerInfoChange,
   generatedResult,
   onGenerateSportsCard,
   onGenerateVideo,
@@ -61,18 +72,24 @@ const Stepper: React.FC<StepperProps> = ({
     },
     {
       id: 3,
+      title: "Player Info",
+      icon: "🏆",
+      description: "Add player details"
+    },
+    {
+      id: 4,
       title: "Generate Sports Card",
       icon: "🎨",
       description: "Create preview image"
     },
     {
-      id: 4,
+      id: 5,
       title: "Generate Video",
       icon: "🎬",
       description: "Make it move!"
     },
     {
-      id: 5,
+      id: 6,
       title: "Complete!",
       icon: "✨",
       description: "Your video is ready"
@@ -84,8 +101,9 @@ const Stepper: React.FC<StepperProps> = ({
       case 1: return true;
       case 2: return selectedSport !== null;
       case 3: return selectedSport !== null && userPhoto !== null;
-      case 4: return generatedResult !== null;
-      case 5: return generatedResult?.videoUrl !== undefined;
+      case 4: return selectedSport !== null && userPhoto !== null && playerInfo.name.trim().length > 0;
+      case 5: return generatedResult !== null;
+      case 6: return generatedResult?.videoUrl !== undefined;
       default: return false;
     }
   };
@@ -94,8 +112,9 @@ const Stepper: React.FC<StepperProps> = ({
     switch (currentStep) {
       case 1: return selectedSport !== null;
       case 2: return userPhoto !== null;
-      case 3: return generatedResult !== null;
-      case 4: return generatedResult?.videoUrl !== undefined;
+      case 3: return playerInfo.name.trim().length > 0;
+      case 4: return generatedResult !== null;
+      case 5: return generatedResult?.videoUrl !== undefined;
       default: return false;
     }
   };
@@ -105,7 +124,7 @@ const Stepper: React.FC<StepperProps> = ({
   };
 
   const handleNext = () => {
-    if (canGoNext() && currentStep < 5) {
+    if (canGoNext() && currentStep < 6) {
       onStepChange(currentStep + 1);
     }
   };
@@ -184,6 +203,15 @@ const Stepper: React.FC<StepperProps> = ({
 
       case 3:
         return (
+          <PlayerInfoForm
+            selectedSport={selectedSport}
+            onPlayerInfoChange={onPlayerInfoChange}
+            initialPlayerInfo={playerInfo}
+          />
+        );
+
+      case 4:
+        return (
           <div className="space-y-8">
             <div className="text-center">
               <h2 className="text-3xl font-bold bg-gradient-to-r from-teal-300 to-purple-300 text-transparent bg-clip-text mb-4">
@@ -250,7 +278,7 @@ const Stepper: React.FC<StepperProps> = ({
           </div>
         );
 
-      case 4:
+      case 5:
         return (
           <div className="space-y-8">
             <div className="text-center">
@@ -276,7 +304,7 @@ const Stepper: React.FC<StepperProps> = ({
           </div>
         );
 
-      case 5:
+      case 6:
         return (
           <div className="space-y-8">
             <div className="text-center">
@@ -391,9 +419,10 @@ const Stepper: React.FC<StepperProps> = ({
             <p className="text-slate-300 font-medium">
               {currentStep === 1 && "Choose a sport to see yourself playing in your sports video"}
               {currentStep === 2 && "Upload a photo of yourself to be featured as the athlete"}
-              {currentStep === 3 && "AI will create a preview image combining your photo with the selected sport"}
-              {currentStep === 4 && "Transform your thumbnail into a dynamic sports video with AI animation"}
-              {currentStep === 5 && "Your personalized sports video is ready to watch and share!"}
+              {currentStep === 3 && "Add your player information for a personalized sports card"}
+              {currentStep === 4 && "AI will create a preview image combining your photo with the selected sport"}
+              {currentStep === 5 && "Transform your thumbnail into a dynamic sports video with AI animation"}
+              {currentStep === 6 && "Your personalized sports video is ready to watch and share!"}
             </p>
           </div>
         </div>
@@ -447,20 +476,20 @@ const Stepper: React.FC<StepperProps> = ({
 
           <button
             onClick={handleNext}
-            disabled={!canGoNext() || currentStep === 5}
+            disabled={!canGoNext() || currentStep === 6}
             className={`px-8 py-4 font-bold rounded-xl transition-all duration-300 ease-in-out flex items-center gap-3 ${
-              canGoNext() && currentStep < 5
+              canGoNext() && currentStep < 6
                 ? 'text-white bg-gradient-to-r from-teal-500 to-teal-600 hover:from-teal-400 hover:to-teal-500 shadow-xl hover:shadow-teal-500/30 transform hover:scale-105'
-                : currentStep === 5
+                : currentStep === 6
                   ? 'text-white bg-gradient-to-r from-green-500 to-green-600 shadow-xl shadow-green-500/30'
                   : 'text-slate-500 bg-slate-700/20 border border-slate-700 cursor-not-allowed'
             }`}
           >
             <span>
-              {currentStep === 5 ? 'Complete!' : 'Next'}
+              {currentStep === 6 ? 'Complete!' : 'Next'}
             </span>
-            {currentStep < 5 && <ArrowRightIcon className="w-6 h-6" />}
-            {currentStep === 5 && <CheckIcon className="w-6 h-6" />}
+            {currentStep < 6 && <ArrowRightIcon className="w-6 h-6" />}
+            {currentStep === 6 && <CheckIcon className="w-6 h-6" />}
           </button>
         </div>
       </div>

@@ -35,7 +35,8 @@ const loadImageAsBase64 = (imagePath: string): string => {
 
 const generateSportsCardOnly = async (
   sport: Sport, 
-  userPhoto?: string
+  userPhoto?: string,
+  playerInfo?: {name: string; jerseyNumber?: number; teamName?: string}
 ): Promise<GeneratedResult> => {
   try {
     if (!userPhoto) {
@@ -44,7 +45,13 @@ const generateSportsCardOnly = async (
 
     // Generate the sports card using FAL AI
     console.log('Generating sports card...');
-    const thumbnailImageUrl = await generateSportsCard(sport, userPhoto);
+    const thumbnailImageUrl = await generateSportsCard(
+      sport, 
+      userPhoto, 
+      playerInfo?.name, 
+      playerInfo?.jerseyNumber, 
+      playerInfo?.teamName
+    );
 
     // Upload thumbnail to B2
     console.log('Uploading thumbnail to B2...');
@@ -85,9 +92,10 @@ export async function GET() {
 // POST - Create new sports video
 export async function POST(request: NextRequest) {
   try {
-    const { sport, userPhoto } = await request.json() as {
+    const { sport, userPhoto, playerInfo } = await request.json() as {
       sport: Sport;
       userPhoto?: string;
+      playerInfo?: {name: string; jerseyNumber?: number; teamName?: string};
     };
 
     if (!sport) {
@@ -105,18 +113,20 @@ export async function POST(request: NextRequest) {
     }
 
     // Generate sports card and text immediately
-    const result = await generateSportsCardOnly(sport, userPhoto);
+    const result = await generateSportsCardOnly(sport, userPhoto, playerInfo);
 
     // Save to database
     const stmt = db.prepare(`
       INSERT INTO combinations (
         sport_name, sport_emoji, sport_category, user_photo,
+        player_name, jersey_number, team_name,
         generated_text, generated_image, generated_video
-      ) VALUES (?, ?, ?, ?, ?, ?, ?)
+      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
     `);
 
     const info = stmt.run(
       sport.name, sport.emoji, sport.category, userPhoto,
+      playerInfo?.name || '', playerInfo?.jerseyNumber || null, playerInfo?.teamName || null,
       result.text || '', result.image, null
     );
 

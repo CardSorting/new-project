@@ -13,6 +13,7 @@ const App: React.FC = () => {
   const [isLoading, setIsLoading] = useState<boolean>(false);
   const [error, setError] = useState<string | null>(null);
   const [userPhoto, setUserPhoto] = useState<string | null>(null);
+  const [playerInfo, setPlayerInfo] = useState<{name: string; jerseyNumber?: number; teamName?: string}>({name: ''});
   const [currentJobId, setCurrentJobId] = useState<string | null>(null);
   const [jobProgress, setJobProgress] = useState<any>(null);
   const [currentCombinationId, setCurrentCombinationId] = useState<number | null>(null);
@@ -26,6 +27,7 @@ const App: React.FC = () => {
         const persistedJobId = localStorage.getItem('currentJobId');
         const persistedStep = localStorage.getItem('currentStep');
         const persistedResult = localStorage.getItem('generatedResult');
+        const persistedPlayerInfo = localStorage.getItem('playerInfo');
         
         if (persistedCombinationId) {
           setCurrentCombinationId(parseInt(persistedCombinationId));
@@ -37,6 +39,10 @@ const App: React.FC = () => {
         
         if (persistedResult) {
           setGeneratedResult(JSON.parse(persistedResult));
+        }
+        
+        if (persistedPlayerInfo) {
+          setPlayerInfo(JSON.parse(persistedPlayerInfo));
         }
         
         if (persistedJobId) {
@@ -159,12 +165,21 @@ const App: React.FC = () => {
     }
   }, [generatedResult]);
 
+  useEffect(() => {
+    if (playerInfo.name) {
+      localStorage.setItem('playerInfo', JSON.stringify(playerInfo));
+    } else {
+      localStorage.removeItem('playerInfo');
+    }
+  }, [playerInfo]);
+
   const handleReset = () => {
     setSelectedSport(null);
     setGeneratedResult(null);
     setError(null);
     setIsLoading(false);
     setUserPhoto(null);
+    setPlayerInfo({name: ''});
     setCurrentJobId(null);
     setJobProgress(null);
     setCurrentCombinationId(null);
@@ -175,6 +190,7 @@ const App: React.FC = () => {
     localStorage.removeItem('currentJobId');
     localStorage.removeItem('currentStep');
     localStorage.removeItem('generatedResult');
+    localStorage.removeItem('playerInfo');
   };
 
   const handleStepChange = (step: number) => {
@@ -186,6 +202,14 @@ const App: React.FC = () => {
     // Auto-advance to next step if we're on step 2 and photo is uploaded
     if (currentStep === 2 && photo) {
       setCurrentStep(3);
+    }
+  };
+
+  const handlePlayerInfoChange = (newPlayerInfo: {name: string; jerseyNumber?: number; teamName?: string}) => {
+    setPlayerInfo(newPlayerInfo);
+    // Auto-advance to next step if we're on step 3 and player name is provided
+    if (currentStep === 3 && newPlayerInfo.name.trim().length > 0) {
+      setCurrentStep(4);
     }
   };
 
@@ -217,6 +241,11 @@ const App: React.FC = () => {
       return;
     }
 
+    if (!playerInfo.name.trim()) {
+      setError("Please enter your player name to create your sports card.");
+      return;
+    }
+
     setIsLoading(true);
     setError(null);
     setGeneratedResult(null);
@@ -231,6 +260,7 @@ const App: React.FC = () => {
         body: JSON.stringify({
           sport: selectedSport,
           userPhoto: userPhoto,
+          playerInfo: playerInfo,
         }),
       });
 
@@ -259,7 +289,7 @@ const App: React.FC = () => {
       setError("Failed to create your sports card. The AI might be resting. Please try again later.");
       setIsLoading(false);
     }
-  }, [selectedSport, userPhoto]);
+  }, [selectedSport, userPhoto, playerInfo]);
 
   const handleGenerateVideo = useCallback(async () => {
     if (!currentCombinationId || !generatedResult) {
@@ -342,6 +372,8 @@ const App: React.FC = () => {
             onSelectSport={handleSelectSport}
             userPhoto={userPhoto}
             onPhotoSelect={handlePhotoSelect}
+            playerInfo={playerInfo}
+            onPlayerInfoChange={handlePlayerInfoChange}
             generatedResult={generatedResult}
             onGenerateSportsCard={handleGenerateSportsCard}
             onGenerateVideo={handleGenerateVideo}
