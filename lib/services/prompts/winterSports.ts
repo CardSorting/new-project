@@ -53,17 +53,27 @@ export const WINTER_SPORTS_PROMPTS = {
   }
 };
 
-export const getWinterSportPrompt = (sport: Sport) => {
+export const getWinterSportPrompt = (sport: Sport, playerName?: string, jerseyNumber?: number, teamName?: string) => {
   const config = WINTER_SPORTS_PROMPTS[sport.name.toLowerCase() as keyof typeof WINTER_SPORTS_PROMPTS];
   
   if (config) {
-    return `Transform this person into an athlete playing ${sport.name}. 
+    const cardTitle = playerName && teamName && jerseyNumber 
+      ? `${playerName} ${teamName} #${jerseyNumber}`
+      : playerName && teamName 
+      ? `${playerName} ${teamName}`
+      : playerName 
+      ? `${playerName}`
+      : `${sport.name} Athlete`;
+    
+    return `Turn this into a ${sport.name} card titled "${cardTitle}". 
+            The card frame needs to be inspired by space, high energy.
             Keep their face and personality exactly the same, but naturally adjust their pose to ${config.posture}.
             Position their ${config.position}.
             Set the scene in a ${config.atmosphere}.
             They should look comfortable and authentic while playing.
             Add appropriate ${sport.name} equipment in a natural position.
-            Keep the original photo's mood and lighting - just make it feel like they've always been an athlete.`;
+            Create a professional sports card design with dynamic lighting and energetic atmosphere.
+            The card should have a premium, collectible appearance with space-themed elements.`;
   }
   
   return null;

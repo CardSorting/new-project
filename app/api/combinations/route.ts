@@ -4,7 +4,7 @@ import * as path from "node:path";
 import db from '@/lib/database';
 import { uploadBase64ImageToB2, downloadAndUploadToB2, generateFileName } from '@/lib/services/storageService';
 import { startMusicVideoWorkflow } from '@/lib/services/queueService';
-import { generateMusicVideoThumbnail } from '@/lib/services/falService';
+import { generateSportsCard } from '@/lib/services/falService';
 import type { Sport, SavedSportCard, GeneratedResult } from '@/lib/types';
 
 // FAL configuration is now handled in queueService.ts
@@ -42,9 +42,9 @@ const generateSportsCardOnly = async (
       throw new Error('User photo is required for sports video generation');
     }
 
-    // Generate the sports video thumbnail using FAL AI
-    console.log('Generating sports video thumbnail...');
-    const thumbnailImageUrl = await generateMusicVideoThumbnail(sport, userPhoto);
+    // Generate the sports card using FAL AI
+    console.log('Generating sports card...');
+    const thumbnailImageUrl = await generateSportsCard(sport, userPhoto);
 
     // Upload thumbnail to B2
     console.log('Uploading thumbnail to B2...');

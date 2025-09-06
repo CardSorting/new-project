@@ -10,7 +10,7 @@ import { getExtremeSportPrompt } from './extremeSports';
 /**
  * Get sport-specific prompt based on sport category
  */
-export const getSportPrompt = (sport: Sport): string => {
+export const getSportPrompt = (sport: Sport, playerName?: string, jerseyNumber?: number, teamName?: string): string => {
   // Try each category's prompt function
   const promptFunctions = [
     getTeamSportPrompt,
@@ -23,18 +23,28 @@ export const getSportPrompt = (sport: Sport): string => {
   ];
 
   for (const getPrompt of promptFunctions) {
-    const prompt = getPrompt(sport);
+    const prompt = getPrompt(sport, playerName, jerseyNumber, teamName);
     if (prompt) {
       return prompt;
     }
   }
 
   // Fallback for unknown sports
-  return `Transform this person into an athlete playing ${sport.name}. 
+  const cardTitle = playerName && teamName && jerseyNumber 
+    ? `${playerName} ${teamName} #${jerseyNumber}`
+    : playerName && teamName 
+    ? `${playerName} ${teamName}`
+    : playerName 
+    ? `${playerName}`
+    : `${sport.name} Player`;
+  
+  return `Turn this into a ${sport.name} card titled "${cardTitle}". 
+          The card frame needs to be inspired by space, high energy.
           Keep their face and personality exactly the same, but naturally adjust their pose to accommodate the sport.
           They should look comfortable and authentic while playing.
           Add appropriate ${sport.name} equipment in a natural position.
-          Keep the original photo's mood and lighting - just make it feel like they've always been an athlete.`;
+          Create a professional sports card design with dynamic lighting and energetic atmosphere.
+          The card should have a premium, collectible appearance with space-themed elements.`;
 };
 
 // Re-export all individual prompt functions for direct use if needed

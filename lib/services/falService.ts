@@ -38,7 +38,10 @@ export const generateMusicVideo = async (
 
 export const generateSportsCard = async (
   sport: Sport,
-  userPhoto: string
+  userPhoto: string,
+  playerName?: string,
+  jerseyNumber?: number,
+  teamName?: string
 ): Promise<string> => {
   try {
     if (!FAL_KEY) {
@@ -53,7 +56,7 @@ export const generateSportsCard = async (
     console.log("User photo length:", userPhoto.length);
 
     // Get sport-specific prompt from the modular prompt system
-    const prompt = getSportPrompt(sport);
+    const prompt = getSportPrompt(sport, playerName, jerseyNumber, teamName);
 
     // Convert base64 data to proper data URI format for FAL AI
     const imageDataUri = `data:image/png;base64,${userPhoto}`;
