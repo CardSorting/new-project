@@ -74,7 +74,7 @@ const App: React.FC = () => {
               console.log('Found existing active job:', activeJob.id);
               setCurrentJobId(activeJob.id);
               setIsLoading(true);
-              setCurrentStep(4); // Go to video generation step
+              setCurrentStep(5); // Go to video generation step
             }
           }
         }
@@ -105,7 +105,7 @@ const App: React.FC = () => {
             setIsLoading(false);
             setCurrentJobId(null);
             // Auto-advance to final step
-            setCurrentStep(5);
+            setCurrentStep(6);
           } else if (progress.status === 'failed') {
             setError(progress.error || 'Video generation failed');
             setIsLoading(false);
@@ -283,7 +283,7 @@ const App: React.FC = () => {
       setCurrentCombinationId(result.id);
       setIsLoading(false);
       // Auto-advance to next step
-      setCurrentStep(4);
+      setCurrentStep(5);
     } catch (err) {
       console.error(err);
       setError("Failed to create your sports card. The AI might be resting. Please try again later.");
@@ -329,7 +329,7 @@ const App: React.FC = () => {
     }
   }, [currentCombinationId, generatedResult]);
 
-  const canGenerateSportsCard = selectedSport && userPhoto && !isLoading;
+  const canGenerateSportsCard = selectedSport && userPhoto && playerInfo.name.trim().length > 0 && !isLoading;
   const canGenerateVideo = currentCombinationId && generatedResult && !isLoading && !generatedResult.videoUrl;
 
   // Determine current step for progress indicator (removed - using state instead)
@@ -355,7 +355,7 @@ const App: React.FC = () => {
             </h1>
           </div>
           <p className="mt-6 text-xl text-slate-300 max-w-3xl mx-auto leading-relaxed">
-            Upload your photo, select a sport, and watch AI create an amazing sports video thumbnail of you in action!
+            Upload your photo, select a sport, add your player info, and watch AI create an amazing personalized sports card and video of you in action!
           </p>
           <div className="mt-6 flex items-center justify-center gap-2 text-sm text-slate-400">
             <div className="w-2 h-2 bg-teal-400 rounded-full animate-pulse"></div>
