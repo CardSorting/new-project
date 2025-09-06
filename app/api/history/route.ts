@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
 import db from '@/lib/database';
-import type { SavedCombination, UsageStats } from '@/lib/types';
+import type { SavedSportCard, UsageStats } from '@/lib/types';
 
 // GET - Retrieve history and stats
 export async function GET() {
@@ -11,7 +11,7 @@ export async function GET() {
       ORDER BY created_at DESC 
       LIMIT 20
     `);
-    const recentCombinations = combinationsStmt.all() as SavedCombination[];
+    const recentCombinations = combinationsStmt.all() as SavedSportCard[];
 
     // Get usage statistics
     const statsStmt = db.prepare(`

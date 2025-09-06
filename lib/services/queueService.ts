@@ -8,7 +8,7 @@ import { uploadBase64ImageToB2, downloadAndUploadToB2, generateFileName } from '
 import { generateMusicVideoThumbnail } from './falService';
 import { JobPersistenceService } from './jobPersistenceService';
 import db from '../database';
-import type { Instrument } from '../types';
+import type { Sport } from '../types';
 
 // Redis abstraction layer to hide Redis instance
 class RedisService {
@@ -98,7 +98,7 @@ if (FAL_KEY) {
 
 // Job types
 export interface GenerateThumbnailJob {
-  instrument: Instrument;
+  sport: Sport;
   userPhoto: string;
   jobId: string;
 }
@@ -388,13 +388,13 @@ const convertTo16x9ForVeo3 = async (imageUrl: string): Promise<string> => {
 
 // Thumbnail generation worker
 const thumbnailWorker = new Worker('thumbnail-generation', async (job: Job<GenerateThumbnailJob>) => {
-  const { instrument, userPhoto, jobId } = job.data;
+  const { sport, userPhoto, jobId } = job.data;
   
   try {
     await updateJobProgress(jobId, 'processing', 10, 'Starting thumbnail generation...');
     
     await updateJobProgress(jobId, 'processing', 30, 'Generating thumbnail with FAL AI...');
-    const thumbnailImageUrl = await generateMusicVideoThumbnail(instrument, userPhoto);
+    const thumbnailImageUrl = await generateMusicVideoThumbnail(sport, userPhoto);
 
     await updateJobProgress(jobId, 'processing', 60, 'Uploading thumbnail to storage...');
     const thumbnailFileName = generateFileName('thumbnail', 'png');
@@ -621,7 +621,7 @@ const handleVideoCompletion = async (combinationId: number, result: any) => {
 };
 
 // Main workflow function (deprecated - now using immediate thumbnail generation)
-export const startMusicVideoWorkflow = async (instrument: Instrument, userPhoto: string): Promise<string> => {
+export const startMusicVideoWorkflow = async (sport: Sport, userPhoto: string): Promise<string> => {
   const jobId = `music-video-${Date.now()}-${Math.random().toString(36).substring(2, 8)}`;
   
   await updateJobProgress(jobId, 'pending', 0, 'Starting music video generation workflow...');
@@ -629,7 +629,7 @@ export const startMusicVideoWorkflow = async (instrument: Instrument, userPhoto:
   try {
     // Step 1: Generate thumbnail
     await thumbnailQueue.add('generate-thumbnail', {
-      instrument,
+      sport,
       userPhoto,
       jobId,
     });

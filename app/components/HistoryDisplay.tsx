@@ -1,10 +1,10 @@
 'use client';
 
 import React, { useState, useEffect } from 'react';
-import type { SavedCombination, UsageStats } from '@/lib/types';
+import type { SavedSportCard, UsageStats } from '@/lib/types';
 
 interface HistoryData {
-  recentCombinations: SavedCombination[];
+  recentCombinations: SavedSportCard[];
   usageStats: UsageStats[];
   totalCombinations: number;
 }
@@ -88,7 +88,7 @@ const HistoryDisplay: React.FC = () => {
           </div>
           <div className="bg-slate-700/50 p-4 rounded-xl">
             <div className="text-2xl font-bold text-sky-400">
-              {historyData.usageStats[0]?.instrument_name || 'N/A'}
+              {historyData.usageStats[0]?.sport_name || 'N/A'}
             </div>
             <div className="text-slate-400">Most Popular Instrument</div>
           </div>
@@ -103,15 +103,8 @@ const HistoryDisplay: React.FC = () => {
             {historyData.recentCombinations.slice(0, 5).map((combo) => (
               <div key={combo.id} className="flex items-center gap-4 p-3 bg-slate-700/50 rounded-lg">
                 <div className="flex items-center gap-2">
-                  <span className="text-2xl">{combo.instrument1_emoji}</span>
-                  <span className="font-medium">{combo.instrument1_name}</span>
-                  {combo.instrument2_name !== 'Music Video' && (
-                    <>
-                      <span className="text-slate-400">+</span>
-                      <span className="text-2xl">{combo.instrument2_emoji}</span>
-                      <span className="font-medium">{combo.instrument2_name}</span>
-                    </>
-                  )}
+                  <span className="text-2xl">{combo.sport_emoji}</span>
+                  <span className="font-medium">{combo.sport_name}</span>
                 </div>
                 <div className="flex-1"></div>
                 <div className="flex items-center gap-2">
@@ -138,7 +131,7 @@ const HistoryDisplay: React.FC = () => {
             {historyData.usageStats.slice(0, 5).map((stat, index) => (
               <div key={stat.id} className="flex items-center gap-4 p-2">
                 <div className="text-slate-400 w-8">#{index + 1}</div>
-                <div className="flex-1">{stat.instrument_name}</div>
+                <div className="flex-1">{stat.sport_name}</div>
                 <div className="text-teal-400 font-medium">{stat.usage_count} times</div>
               </div>
             ))}
