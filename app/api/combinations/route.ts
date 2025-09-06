@@ -5,7 +5,7 @@ import db from '@/lib/database';
 import { uploadBase64ImageToB2, downloadAndUploadToB2, generateFileName } from '@/lib/services/storageService';
 import { startMusicVideoWorkflow } from '@/lib/services/queueService';
 import { generateMusicVideoThumbnail } from '@/lib/services/falService';
-import type { Instrument, SavedCombination, GeneratedResult } from '@/lib/types';
+import type { Sport, SavedSportCard, GeneratedResult } from '@/lib/types';
 
 // FAL configuration is now handled in queueService.ts
 
@@ -13,7 +13,7 @@ import type { Instrument, SavedCombination, GeneratedResult } from '@/lib/types'
 const loadImageAsBase64 = (imagePath: string): string => {
   try {
     // Handle both local paths and URLs
-    if (imagePath.startsWith('/instruments/')) {
+    if (imagePath.startsWith('/sports/')) {
       // Local image path - read from public directory
       const fullPath = path.join(process.cwd(), 'public', imagePath);
       const imageData = fs.readFileSync(fullPath);
@@ -33,18 +33,18 @@ const loadImageAsBase64 = (imagePath: string): string => {
 
 // All FAL API calls are now handled through Redis queues in queueService.ts
 
-const generateMusicVideoThumbnailOnly = async (
-  instrument: Instrument, 
+const generateSportsVideoThumbnailOnly = async (
+  sport: Sport, 
   userPhoto?: string
 ): Promise<GeneratedResult> => {
   try {
     if (!userPhoto) {
-      throw new Error('User photo is required for music video generation');
+      throw new Error('User photo is required for sports video generation');
     }
 
-    // Generate the music video thumbnail using FAL AI
-    console.log('Generating music video thumbnail...');
-    const thumbnailImageUrl = await generateMusicVideoThumbnail(instrument, userPhoto);
+    // Generate the sports video thumbnail using FAL AI
+    console.log('Generating sports video thumbnail...');
+    const thumbnailImageUrl = await generateMusicVideoThumbnail(sport, userPhoto);
 
     // Upload thumbnail to B2
     console.log('Uploading thumbnail to B2...');
@@ -57,7 +57,7 @@ const generateMusicVideoThumbnailOnly = async (
       videoUrl: undefined, // No video generated yet
     };
   } catch (error) {
-    console.error('Error in generateMusicVideoThumbnailOnly:', error);
+    console.error('Error in generateSportsVideoThumbnailOnly:', error);
     throw error;
   }
 };
@@ -70,7 +70,7 @@ export async function GET() {
       ORDER BY created_at DESC 
       LIMIT 50
     `);
-    const combinations = stmt.all() as SavedCombination[];
+    const combinations = stmt.all() as SavedSportCard[];
     
     return NextResponse.json({ combinations });
   } catch (error) {
@@ -82,30 +82,30 @@ export async function GET() {
   }
 }
 
-// POST - Create new music video
+// POST - Create new sports video
 export async function POST(request: NextRequest) {
   try {
-    const { instrument, userPhoto } = await request.json() as {
-      instrument: Instrument;
+    const { sport, userPhoto } = await request.json() as {
+      sport: Sport;
       userPhoto?: string;
     };
 
-    if (!instrument) {
+    if (!sport) {
       return NextResponse.json(
-        { error: 'Instrument is required' },
+        { error: 'Sport is required' },
         { status: 400 }
       );
     }
 
     if (!userPhoto) {
       return NextResponse.json(
-        { error: 'User photo is required for music video generation' },
+        { error: 'User photo is required for sports video generation' },
         { status: 400 }
       );
     }
 
     // Generate thumbnail and text immediately
-    const result = await generateMusicVideoThumbnailOnly(instrument, userPhoto);
+    const result = await generateSportsVideoThumbnailOnly(sport, userPhoto);
 
     // Save to database
     const stmt = db.prepare(`
@@ -117,13 +117,13 @@ export async function POST(request: NextRequest) {
     `);
 
     const info = stmt.run(
-      instrument.name, instrument.emoji, instrument.category,
-      'Music Video', '🎬', 'Video',
+      sport.name, sport.emoji, sport.category,
+      'Sports Video', '🎬', 'Video',
       result.text || '', result.image, null
     );
 
     // Update usage stats
-    updateUsageStats(instrument.name);
+    updateUsageStats(sport.name);
 
     // Return the result immediately
     return NextResponse.json({
@@ -131,26 +131,26 @@ export async function POST(request: NextRequest) {
       image: result.image,
       text: result.text,
       userPhoto: result.userPhoto,
-      instrument,
+      sport,
       status: 'thumbnail_complete'
     });
 
   } catch (error) {
-    console.error('Error creating music video:', error);
+    console.error('Error creating sports video:', error);
     return NextResponse.json(
-      { error: 'Failed to create music video' },
+      { error: 'Failed to create sports video' },
       { status: 500 }
     );
   }
 }
 
-function updateUsageStats(instrumentName: string) {
+function updateUsageStats(sportName: string) {
   const updateStmt = db.prepare(`
-    INSERT INTO usage_stats (instrument_name, usage_count, last_used_at)
+    INSERT INTO usage_stats (sport_name, usage_count, last_used_at)
     VALUES (?, 1, CURRENT_TIMESTAMP)
-    ON CONFLICT(instrument_name) DO UPDATE SET
+    ON CONFLICT(sport_name) DO UPDATE SET
       usage_count = usage_count + 1,
       last_used_at = CURRENT_TIMESTAMP
   `);
-  updateStmt.run(instrumentName);
+  updateStmt.run(sportName);
 }

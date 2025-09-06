@@ -1,14 +1,14 @@
 'use client';
 
 import React, { useState, useCallback, useEffect } from 'react';
-import { Instrument, GeneratedResult } from '@/lib/types';
-import { INSTRUMENTS } from '@/lib/constants';
+import { Sport, GeneratedResult } from '@/lib/types';
+import { SPORTS } from '@/lib/constants/sports';
 import Stepper from './components/Stepper';
 import HistoryDisplay from './components/HistoryDisplay';
 import { SparklesIcon } from './components/icons';
 
 const App: React.FC = () => {
-  const [selectedInstrument, setSelectedInstrument] = useState<Instrument | null>(null);
+  const [selectedSport, setSelectedSport] = useState<Sport | null>(null);
   const [generatedResult, setGeneratedResult] = useState<GeneratedResult | null>(null);
   const [isLoading, setIsLoading] = useState<boolean>(false);
   const [error, setError] = useState<string | null>(null);
@@ -115,15 +115,15 @@ const App: React.FC = () => {
     return () => clearInterval(interval);
   }, [currentJobId, generatedResult?.image, userPhoto]);
 
-  const handleSelectInstrument = (instrument: Instrument) => {
+  const handleSelectSport = (sport: Sport) => {
     if (isLoading) return;
     
-    if (instrument.name === selectedInstrument?.name) {
-      setSelectedInstrument(null);
+    if (sport.name === selectedSport?.name) {
+      setSelectedSport(null);
       return;
     }
 
-    setSelectedInstrument(instrument);
+    setSelectedSport(sport);
     // Auto-advance to next step if we're on step 1
     if (currentStep === 1) {
       setCurrentStep(2);
@@ -160,7 +160,7 @@ const App: React.FC = () => {
   }, [generatedResult]);
 
   const handleReset = () => {
-    setSelectedInstrument(null);
+    setSelectedSport(null);
     setGeneratedResult(null);
     setError(null);
     setIsLoading(false);
@@ -192,11 +192,11 @@ const App: React.FC = () => {
   const handleRandomize = () => {
     if (isLoading) return;
     
-    // Get a random instrument
-    const shuffledInstruments = [...INSTRUMENTS].sort(() => Math.random() - 0.5);
-    const randomInstrument = shuffledInstruments[0];
+    // Get a random sport
+    const shuffledSports = [...SPORTS].sort(() => Math.random() - 0.5);
+    const randomSport = shuffledSports[0];
     
-    setSelectedInstrument(randomInstrument);
+    setSelectedSport(randomSport);
     setGeneratedResult(null);
     setError(null);
     
@@ -207,13 +207,13 @@ const App: React.FC = () => {
   };
 
   const handleGenerateThumbnail = useCallback(async () => {
-    if (!selectedInstrument) {
-      setError("Please select an instrument to create a music video.");
+    if (!selectedSport) {
+      setError("Please select a sport to create a sports video.");
       return;
     }
 
     if (!userPhoto) {
-      setError("Please upload a photo to create your music video.");
+      setError("Please upload a photo to create your sports video.");
       return;
     }
 
@@ -229,14 +229,14 @@ const App: React.FC = () => {
           'Content-Type': 'application/json',
         },
         body: JSON.stringify({
-          instrument: selectedInstrument,
+          sport: selectedSport,
           userPhoto: userPhoto,
         }),
       });
 
       if (!response.ok) {
         const errorData = await response.json();
-        throw new Error(errorData.error || 'Failed to create music video thumbnail');
+        throw new Error(errorData.error || 'Failed to create sports video thumbnail');
       }
 
       const result = await response.json();
@@ -256,10 +256,10 @@ const App: React.FC = () => {
       setCurrentStep(4);
     } catch (err) {
       console.error(err);
-      setError("Failed to create your music video thumbnail. The AI might be resting. Please try again later.");
+      setError("Failed to create your sports video thumbnail. The AI might be resting. Please try again later.");
       setIsLoading(false);
     }
-  }, [selectedInstrument, userPhoto]);
+  }, [selectedSport, userPhoto]);
 
   const handleGenerateVideo = useCallback(async () => {
     if (!currentCombinationId || !generatedResult) {
@@ -299,7 +299,7 @@ const App: React.FC = () => {
     }
   }, [currentCombinationId, generatedResult]);
 
-  const canGenerateThumbnail = selectedInstrument && userPhoto && !isLoading;
+  const canGenerateThumbnail = selectedSport && userPhoto && !isLoading;
   const canGenerateVideo = currentCombinationId && generatedResult && !isLoading && !generatedResult.videoUrl;
 
   // Determine current step for progress indicator (removed - using state instead)
@@ -338,8 +338,8 @@ const App: React.FC = () => {
           <Stepper
             currentStep={currentStep}
             onStepChange={handleStepChange}
-            selectedInstrument={selectedInstrument}
-            onSelectInstrument={handleSelectInstrument}
+            selectedSport={selectedSport}
+            onSelectSport={handleSelectSport}
             userPhoto={userPhoto}
             onPhotoSelect={handlePhotoSelect}
             generatedResult={generatedResult}
@@ -351,7 +351,7 @@ const App: React.FC = () => {
             canGenerateThumbnail={Boolean(canGenerateThumbnail)}
             canGenerateVideo={Boolean(canGenerateVideo)}
             isGeneratingVideo={Boolean(isLoading && currentJobId !== null)}
-            onRandomizeInstrument={handleRandomize}
+            onRandomizeSport={handleRandomize}
           />
         </main>
 

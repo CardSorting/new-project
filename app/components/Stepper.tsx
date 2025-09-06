@@ -1,7 +1,7 @@
 import React from 'react';
-import { Instrument, GeneratedResult } from '@/lib/types';
-import { INSTRUMENTS } from '@/lib/constants';
-import InstrumentGrid from './InstrumentGrid';
+import { Sport, GeneratedResult } from '@/lib/types';
+import { SPORTS } from '@/lib/constants/sports';
+import SportGrid from './SportGrid';
 import SelectionDisplay from './SelectionDisplay';
 import PhotoUpload from './PhotoUpload';
 import ResultDisplay from './ResultDisplay';
@@ -12,8 +12,8 @@ import { SparklesIcon, ArrowLeftIcon, ArrowRightIcon, CheckIcon, ShuffleIcon } f
 interface StepperProps {
   currentStep: number;
   onStepChange: (step: number) => void;
-  selectedInstrument: Instrument | null;
-  onSelectInstrument: (instrument: Instrument) => void;
+  selectedSport: Sport | null;
+  onSelectSport: (sport: Sport) => void;
   userPhoto: string | null;
   onPhotoSelect: (photo: string | null) => void;
   generatedResult: GeneratedResult | null;
@@ -25,14 +25,14 @@ interface StepperProps {
   canGenerateThumbnail: boolean;
   canGenerateVideo: boolean;
   isGeneratingVideo: boolean;
-  onRandomizeInstrument?: () => void;
+  onRandomizeSport?: () => void;
 }
 
 const Stepper: React.FC<StepperProps> = ({
   currentStep,
   onStepChange,
-  selectedInstrument,
-  onSelectInstrument,
+  selectedSport,
+  onSelectSport,
   userPhoto,
   onPhotoSelect,
   generatedResult,
@@ -44,14 +44,14 @@ const Stepper: React.FC<StepperProps> = ({
   canGenerateThumbnail,
   canGenerateVideo,
   isGeneratingVideo,
-  onRandomizeInstrument,
+  onRandomizeSport,
 }) => {
   const steps = [
     {
       id: 1,
-      title: "Select Instrument",
-      icon: "🎵",
-      description: "Choose your instrument"
+      title: "Select Sport",
+      icon: "🏃",
+      description: "Choose your sport"
     },
     {
       id: 2,
@@ -82,8 +82,8 @@ const Stepper: React.FC<StepperProps> = ({
   const canGoToStep = (step: number) => {
     switch (step) {
       case 1: return true;
-      case 2: return selectedInstrument !== null;
-      case 3: return selectedInstrument !== null && userPhoto !== null;
+      case 2: return selectedSport !== null;
+      case 3: return selectedSport !== null && userPhoto !== null;
       case 4: return generatedResult !== null;
       case 5: return generatedResult?.videoUrl !== undefined;
       default: return false;
@@ -92,7 +92,7 @@ const Stepper: React.FC<StepperProps> = ({
 
   const canGoNext = () => {
     switch (currentStep) {
-      case 1: return selectedInstrument !== null;
+      case 1: return selectedSport !== null;
       case 2: return userPhoto !== null;
       case 3: return generatedResult !== null;
       case 4: return generatedResult?.videoUrl !== undefined;
@@ -123,28 +123,28 @@ const Stepper: React.FC<StepperProps> = ({
           <div className="space-y-8">
             <div className="text-center">
               <h2 className="text-3xl font-bold bg-gradient-to-r from-teal-300 to-purple-300 text-transparent bg-clip-text mb-4">
-                🎵 Choose Your Instrument
+                🏃 Choose Your Sport
               </h2>
               <p className="text-slate-300 text-lg mb-2">
-                Select an instrument to see yourself playing in your music video
+                Select a sport to see yourself playing in your sports video
               </p>
               <p className="text-slate-400 text-sm">
-                Click on any instrument below to get started
+                Click on any sport below to get started
               </p>
             </div>
             
-            <SelectionDisplay instrument={selectedInstrument} />
+            <SelectionDisplay sport={selectedSport} />
             
             <div className="flex flex-col items-center gap-4">
-              <InstrumentGrid 
-                instruments={INSTRUMENTS}
-                onSelect={onSelectInstrument}
-                selectedInstruments={selectedInstrument ? [selectedInstrument] : []}
+              <SportGrid 
+                sports={SPORTS}
+                onSelect={onSelectSport}
+                selectedSports={selectedSport ? [selectedSport] : []}
               />
               
-              {onRandomizeInstrument && (
+              {onRandomizeSport && (
                 <button
-                  onClick={onRandomizeInstrument}
+                  onClick={onRandomizeSport}
                   disabled={isLoading}
                   className={`px-6 py-3 font-semibold rounded-xl transition-all duration-300 ease-in-out flex items-center gap-2 relative overflow-hidden group ${
                     isLoading
@@ -153,7 +153,7 @@ const Stepper: React.FC<StepperProps> = ({
                   }`}
                 >
                   <ShuffleIcon className="w-5 h-5" />
-                  Randomize Instrument
+                  Randomize Sport
                 </button>
               )}
             </div>
@@ -190,7 +190,7 @@ const Stepper: React.FC<StepperProps> = ({
                 🎨 Create Your Thumbnail
               </h2>
               <p className="text-slate-300 text-lg mb-2">
-                AI will create a preview image of you playing the {selectedInstrument?.name}
+                AI will create a preview image of you playing {selectedSport?.name}
               </p>
               <p className="text-slate-400 text-sm">
                 This is the first step in creating your music video
@@ -201,11 +201,11 @@ const Stepper: React.FC<StepperProps> = ({
               <div className="flex items-center gap-6 p-6 bg-slate-800/30 rounded-2xl border border-slate-600/50">
                 <div className="text-center">
                   <div className="w-20 h-20 bg-gradient-to-br from-slate-800 to-slate-900 rounded-full mb-3 flex items-center justify-center mx-auto">
-                    {selectedInstrument?.emoji && (
-                      <span className="text-3xl">{selectedInstrument.emoji}</span>
+                    {selectedSport?.emoji && (
+                      <span className="text-3xl">{selectedSport.emoji}</span>
                     )}
                   </div>
-                  <p className="text-sm font-semibold text-teal-300">{selectedInstrument?.name}</p>
+                  <p className="text-sm font-semibold text-teal-300">{selectedSport?.name}</p>
                 </div>
                 <div className="text-2xl text-slate-400">+</div>
                 <div className="text-center">
