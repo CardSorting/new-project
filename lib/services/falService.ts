@@ -31,12 +31,12 @@ export const generateMusicVideo = async (
     const result = await response.json();
     return result;
   } catch (error) {
-    console.error('Error generating music video:', error);
+    console.error('Error generating sports video:', error);
     throw error;
   }
 };
 
-export const generateMusicVideoThumbnail = async (
+export const generateSportsCard = async (
   sport: Sport,
   userPhoto: string
 ): Promise<string> => {
@@ -49,7 +49,7 @@ export const generateMusicVideoThumbnail = async (
       throw new Error("User photo is required");
     }
 
-    console.log("Generating thumbnail with FAL AI nano-banana/edit model");
+    console.log("Generating sports card with FAL AI nano-banana/edit model");
     console.log("User photo length:", userPhoto.length);
 
     // Get sport-specific prompt from the modular prompt system
@@ -76,14 +76,14 @@ export const generateMusicVideoThumbnail = async (
     });
 
     if (result && result.data && result.data.image && result.data.image.url) {
-      console.log("FAL AI thumbnail generation successful");
+      console.log("FAL AI sports card generation successful");
       return result.data.image.url;
     } else {
       console.error("FAL AI response structure:", result);
       throw new Error("Invalid response from FAL AI");
     }
   } catch (error) {
-    console.error("Error generating sports video thumbnail:", error);
+    console.error("Error generating sports card:", error);
     throw error;
   }
 };

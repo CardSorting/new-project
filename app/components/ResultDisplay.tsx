@@ -11,25 +11,25 @@ interface ResultDisplayProps {
 
 const ResultDisplay: React.FC<ResultDisplayProps> = ({ result, onGenerateVideo, canGenerateVideo, isGeneratingVideo }) => {
   const parts = result.text?.split('\n').filter(p => p.trim() !== '') || [];
-  const title = parts[0] || "Your Music Video";
+  const title = parts[0] || "Your Sports Video";
   const description = parts.slice(1).join('\n');
 
   return (
     <div className="mt-8 animate-fade-in bg-gradient-to-br from-slate-800/30 to-slate-900/30 backdrop-blur-xl p-6 sm:p-8 rounded-2xl border border-white/10 shadow-2xl">
         <h2 className="text-3xl font-bold text-center mb-2 bg-gradient-to-r from-teal-300 to-sky-400 text-transparent bg-clip-text">
-            {result.videoUrl ? "🎬 Your Music Video is Ready!" : "🎨 Thumbnail Created Successfully!"}
+            {result.videoUrl ? "🎬 Your Sports Video is Ready!" : "🎨 Sports Card Created Successfully!"}
         </h2>
         <p className="text-center text-slate-400 mb-6">
           {result.videoUrl 
-            ? "Your AI-generated music video is complete and ready to watch!"
-            : "Your music video thumbnail has been created. Generate the animated video below to bring it to life!"
+            ? "Your AI-generated sports video is complete and ready to watch!"
+            : "Your sports card has been created. Generate the animated video below to bring it to life!"
           }
         </p>
       <div className="flex flex-col gap-6 items-center text-center">
-        {/* Show video if available, otherwise show thumbnail */}
+        {/* Show video if available, otherwise show sports card */}
         {result.videoUrl ? (
             <div className="w-full max-w-2xl space-y-4 animate-fade-in">
-                <h4 className="text-xl font-bold text-white">Your Music Video</h4>
+                <h4 className="text-xl font-bold text-white">Your Sports Video</h4>
                 <video 
                     src={result.videoUrl} 
                     controls 
@@ -42,7 +42,7 @@ const ResultDisplay: React.FC<ResultDisplayProps> = ({ result, onGenerateVideo, 
             <div className="w-full max-w-md space-y-4">
                 <img 
                     src={result.image} 
-                    alt="Music Video Thumbnail" 
+                    alt="Sports Card" 
                     className="w-full rounded-lg shadow-2xl shadow-teal-500/30"
                 />
                 {!result.videoUrl && onGenerateVideo && (
@@ -65,7 +65,7 @@ const ResultDisplay: React.FC<ResultDisplayProps> = ({ result, onGenerateVideo, 
                       </span>
                     </button>
                     <p className="text-xs text-slate-500 text-center">
-                      This will transform your thumbnail into a dynamic music video with AI animation
+                      This will transform your sports card into a dynamic sports video with AI animation
                     </p>
                   </div>
                 )}

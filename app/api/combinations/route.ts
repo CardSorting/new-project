@@ -33,7 +33,7 @@ const loadImageAsBase64 = (imagePath: string): string => {
 
 // All FAL API calls are now handled through Redis queues in queueService.ts
 
-const generateSportsVideoThumbnailOnly = async (
+const generateSportsCardOnly = async (
   sport: Sport, 
   userPhoto?: string
 ): Promise<GeneratedResult> => {
@@ -57,7 +57,7 @@ const generateSportsVideoThumbnailOnly = async (
       videoUrl: undefined, // No video generated yet
     };
   } catch (error) {
-    console.error('Error in generateSportsVideoThumbnailOnly:', error);
+    console.error('Error in generateSportsCardOnly:', error);
     throw error;
   }
 };
@@ -104,21 +104,19 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    // Generate thumbnail and text immediately
-    const result = await generateSportsVideoThumbnailOnly(sport, userPhoto);
+    // Generate sports card and text immediately
+    const result = await generateSportsCardOnly(sport, userPhoto);
 
     // Save to database
     const stmt = db.prepare(`
       INSERT INTO combinations (
-        instrument1_name, instrument1_emoji, instrument1_category,
-        instrument2_name, instrument2_emoji, instrument2_category,
+        sport_name, sport_emoji, sport_category, user_photo,
         generated_text, generated_image, generated_video
-      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+      ) VALUES (?, ?, ?, ?, ?, ?, ?)
     `);
 
     const info = stmt.run(
-      sport.name, sport.emoji, sport.category,
-      'Sports Video', '🎬', 'Video',
+      sport.name, sport.emoji, sport.category, userPhoto,
       result.text || '', result.image, null
     );
 

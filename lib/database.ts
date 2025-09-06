@@ -1,21 +1,19 @@
 import Database from 'better-sqlite3';
 import path from 'path';
 
-const dbPath = path.join(process.cwd(), 'db', 'instrument-fusion.db');
+const dbPath = path.join(process.cwd(), 'db', 'sports-video-generator.db');
 const db = new Database(dbPath);
 
 // Create tables if they don't exist
 export function initializeDatabase() {
-  // Table for storing generated instrument combinations
+  // Table for storing generated sports video combinations
   db.exec(`
     CREATE TABLE IF NOT EXISTS combinations (
       id INTEGER PRIMARY KEY AUTOINCREMENT,
-      instrument1_name TEXT NOT NULL,
-      instrument1_emoji TEXT NOT NULL,
-      instrument1_category TEXT NOT NULL,
-      instrument2_name TEXT NOT NULL,
-      instrument2_emoji TEXT NOT NULL,
-      instrument2_category TEXT NOT NULL,
+      sport_name TEXT NOT NULL,
+      sport_emoji TEXT NOT NULL,
+      sport_category TEXT NOT NULL,
+      user_photo TEXT NOT NULL,
       generated_text TEXT NOT NULL,
       generated_image TEXT,
       generated_video TEXT,
@@ -44,12 +42,10 @@ export function initializeDatabase() {
     db.exec(`
       CREATE TABLE IF NOT EXISTS combinations_new (
         id INTEGER PRIMARY KEY AUTOINCREMENT,
-        instrument1_name TEXT NOT NULL,
-        instrument1_emoji TEXT NOT NULL,
-        instrument1_category TEXT NOT NULL,
-        instrument2_name TEXT NOT NULL,
-        instrument2_emoji TEXT NOT NULL,
-        instrument2_category TEXT NOT NULL,
+        sport_name TEXT NOT NULL,
+        sport_emoji TEXT NOT NULL,
+        sport_category TEXT NOT NULL,
+        user_photo TEXT NOT NULL,
         generated_text TEXT NOT NULL,
         generated_image TEXT,
         generated_video TEXT,
@@ -61,8 +57,7 @@ export function initializeDatabase() {
     // Copy data from old table to new table
     db.exec(`
       INSERT INTO combinations_new 
-      SELECT id, instrument1_name, instrument1_emoji, instrument1_category,
-             instrument2_name, instrument2_emoji, instrument2_category,
+      SELECT id, sport_name, sport_emoji, sport_category, user_photo,
              generated_text, generated_image, generated_video, job_id, created_at
       FROM combinations
     `);
@@ -88,10 +83,10 @@ export function initializeDatabase() {
   db.exec(`
     CREATE TABLE IF NOT EXISTS usage_stats (
       id INTEGER PRIMARY KEY AUTOINCREMENT,
-      instrument_name TEXT NOT NULL,
+      sport_name TEXT NOT NULL,
       usage_count INTEGER DEFAULT 1,
       last_used_at DATETIME DEFAULT CURRENT_TIMESTAMP,
-      UNIQUE(instrument_name)
+      UNIQUE(sport_name)
     )
   `);
 

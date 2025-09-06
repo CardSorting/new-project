@@ -17,12 +17,12 @@ interface StepperProps {
   userPhoto: string | null;
   onPhotoSelect: (photo: string | null) => void;
   generatedResult: GeneratedResult | null;
-  onGenerateThumbnail: () => void;
+  onGenerateSportsCard: () => void;
   onGenerateVideo: () => void;
   isLoading: boolean;
   error: string | null;
   jobProgress: any;
-  canGenerateThumbnail: boolean;
+  canGenerateSportsCard: boolean;
   canGenerateVideo: boolean;
   isGeneratingVideo: boolean;
   onRandomizeSport?: () => void;
@@ -36,12 +36,12 @@ const Stepper: React.FC<StepperProps> = ({
   userPhoto,
   onPhotoSelect,
   generatedResult,
-  onGenerateThumbnail,
+  onGenerateSportsCard,
   onGenerateVideo,
   isLoading,
   error,
   jobProgress,
-  canGenerateThumbnail,
+  canGenerateSportsCard,
   canGenerateVideo,
   isGeneratingVideo,
   onRandomizeSport,
@@ -61,7 +61,7 @@ const Stepper: React.FC<StepperProps> = ({
     },
     {
       id: 3,
-      title: "Generate Thumbnail",
+      title: "Generate Sports Card",
       icon: "🎨",
       description: "Create preview image"
     },
@@ -171,7 +171,7 @@ const Stepper: React.FC<StepperProps> = ({
                 Add a photo of yourself to be featured as the musician
               </p>
               <p className="text-slate-400 text-sm">
-                This will be used to create your personalized music video
+                This will be used to create your personalized sports video
               </p>
             </div>
             
@@ -187,13 +187,13 @@ const Stepper: React.FC<StepperProps> = ({
           <div className="space-y-8">
             <div className="text-center">
               <h2 className="text-3xl font-bold bg-gradient-to-r from-teal-300 to-purple-300 text-transparent bg-clip-text mb-4">
-                🎨 Create Your Thumbnail
+                🎨 Create Your Sports Card
               </h2>
               <p className="text-slate-300 text-lg mb-2">
                 AI will create a preview image of you playing {selectedSport?.name}
               </p>
               <p className="text-slate-400 text-sm">
-                This is the first step in creating your music video
+                This is the first step in creating your sports video
               </p>
             </div>
             
@@ -232,19 +232,19 @@ const Stepper: React.FC<StepperProps> = ({
               </div>
               
               <button 
-                onClick={onGenerateThumbnail}
-                disabled={!canGenerateThumbnail}
+                onClick={onGenerateSportsCard}
+                disabled={!canGenerateSportsCard}
                 className={`px-12 py-4 text-lg font-bold rounded-2xl transition-all duration-300 ease-in-out flex items-center gap-3 relative overflow-hidden group ${
-                  canGenerateThumbnail 
+                  canGenerateSportsCard 
                     ? 'bg-gradient-to-r from-teal-500 to-teal-600 hover:from-teal-400 hover:to-teal-500 text-white shadow-xl hover:shadow-teal-500/30 transform hover:scale-105 hover:-translate-y-1' 
                     : 'bg-slate-600/50 text-slate-400 cursor-not-allowed'
                 }`}
               >
-                {canGenerateThumbnail && (
+                {canGenerateSportsCard && (
                   <div className="absolute inset-0 bg-gradient-to-r from-white/20 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
                 )}
                 <SparklesIcon className="w-6 h-6 relative z-10" />
-                <span className="relative z-10">Create Music Video Thumbnail</span>
+                <span className="relative z-10">Create Sports Card</span>
               </button>
             </div>
           </div>
@@ -258,10 +258,10 @@ const Stepper: React.FC<StepperProps> = ({
                 🎬 Generate Animated Video
               </h2>
               <p className="text-slate-300 text-lg mb-2">
-                Transform your thumbnail into a dynamic music video
+                Transform your thumbnail into a dynamic sports video
               </p>
               <p className="text-slate-400 text-sm">
-                AI will add motion and bring your music video to life
+                AI will add motion and bring your sports video to life
               </p>
             </div>
             
@@ -281,13 +281,13 @@ const Stepper: React.FC<StepperProps> = ({
           <div className="space-y-8">
             <div className="text-center">
               <h2 className="text-3xl font-bold bg-gradient-to-r from-teal-300 to-purple-300 text-transparent bg-clip-text mb-4">
-                ✨ Your Music Video is Ready!
+                ✨ Your Sports Video is Ready!
               </h2>
               <p className="text-slate-300 text-lg mb-2">
-                Congratulations! Your AI-generated music video is complete
+                Congratulations! Your AI-generated sports video is complete
               </p>
               <p className="text-slate-400 text-sm">
-                You can now watch and share your personalized music video
+                You can now watch and share your personalized sports video
               </p>
             </div>
             
@@ -313,7 +313,7 @@ const Stepper: React.FC<StepperProps> = ({
       <div className="bg-white/5 backdrop-blur-xl rounded-3xl p-8 border border-white/10 shadow-2xl">
         <div className="text-center mb-8">
           <h3 className="text-2xl font-bold bg-gradient-to-r from-teal-300 to-purple-300 text-transparent bg-clip-text mb-2">
-            Create Your Music Video
+            Create Your Sports Video
           </h3>
           <p className="text-slate-400 text-sm">
             Step {currentStep} of {steps.length} • {steps[currentStep - 1]?.title}
@@ -389,11 +389,11 @@ const Stepper: React.FC<StepperProps> = ({
         <div className="mt-8 text-center">
           <div className="bg-gradient-to-r from-teal-500/10 to-purple-500/10 rounded-xl p-4 border border-teal-500/20">
             <p className="text-slate-300 font-medium">
-              {currentStep === 1 && "Choose an instrument to see yourself playing in your music video"}
-              {currentStep === 2 && "Upload a photo of yourself to be featured as the musician"}
-              {currentStep === 3 && "AI will create a preview image combining your photo with the selected instrument"}
-              {currentStep === 4 && "Transform your thumbnail into a dynamic music video with AI animation"}
-              {currentStep === 5 && "Your personalized music video is ready to watch and share!"}
+              {currentStep === 1 && "Choose a sport to see yourself playing in your sports video"}
+              {currentStep === 2 && "Upload a photo of yourself to be featured as the athlete"}
+              {currentStep === 3 && "AI will create a preview image combining your photo with the selected sport"}
+              {currentStep === 4 && "Transform your thumbnail into a dynamic sports video with AI animation"}
+              {currentStep === 5 && "Your personalized sports video is ready to watch and share!"}
             </p>
           </div>
         </div>

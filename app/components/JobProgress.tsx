@@ -35,7 +35,7 @@ const JobProgress: React.FC<JobProgressProps> = ({ progress }) => {
   return (
     <div className="mt-8 animate-fade-in bg-slate-900/50 p-6 sm:p-8 rounded-xl border border-blue-500/30">
       <h2 className="text-3xl font-bold text-center mb-6 bg-gradient-to-r from-blue-300 to-purple-400 text-transparent bg-clip-text">
-        Generating Your Music Video
+        Generating Your Sports Video
       </h2>
       
       <div className="flex flex-col gap-6 items-center text-center">
@@ -85,7 +85,7 @@ const JobProgress: React.FC<JobProgressProps> = ({ progress }) => {
             <div className="space-y-2">
               <div className={`flex items-center gap-2 text-sm ${progress.progress >= 20 ? 'text-green-400' : 'text-slate-500'}`}>
                 <span>{progress.progress >= 20 ? '✅' : '⏳'}</span>
-                <span>Generate Thumbnail</span>
+                <span>Generate Sports Card</span>
               </div>
               <div className={`flex items-center gap-2 text-sm ${progress.progress >= 60 ? 'text-green-400' : 'text-slate-500'}`}>
                 <span>{progress.progress >= 60 ? '✅' : '⏳'}</span>

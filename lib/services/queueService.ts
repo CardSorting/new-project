@@ -5,7 +5,7 @@ import * as fs from "node:fs";
 import * as path from "node:path";
 import sharp from 'sharp';
 import { uploadBase64ImageToB2, downloadAndUploadToB2, generateFileName } from './storageService';
-import { generateMusicVideoThumbnail } from './falService';
+import { generateSportsCard } from './falService';
 import { JobPersistenceService } from './jobPersistenceService';
 import db from '../database';
 import type { Sport } from '../types';
@@ -97,7 +97,7 @@ if (FAL_KEY) {
 }
 
 // Job types
-export interface GenerateThumbnailJob {
+export interface GenerateSportsCardJob {
   sport: Sport;
   userPhoto: string;
   jobId: string;
@@ -105,7 +105,7 @@ export interface GenerateThumbnailJob {
 
 export interface GenerateVideoJob {
   combinationId: number;
-  thumbnailUrl: string;
+  sportsCardUrl: string;
   jobId: string;
 }
 
@@ -146,14 +146,14 @@ const isRedisAvailable = async (): Promise<boolean> => {
 };
 
 // Queues
-export const thumbnailQueue = new Queue('thumbnail-generation', { connection: redis });
+export const sportsCardQueue = new Queue('sports-card-generation', { connection: redis });
 export const videoQueue = new Queue('video-generation', { connection: redis });
 // Sound queue removed - no longer needed
 
 // Helper function to load and convert image to base64
 const loadImageAsBase64 = (imagePath: string): string => {
   try {
-    if (imagePath.startsWith('/instruments/')) {
+    if (imagePath.startsWith('/sports/')) {
       const fullPath = path.join(process.cwd(), 'public', imagePath);
       const imageData = fs.readFileSync(fullPath);
       return imageData.toString('base64');
@@ -221,7 +221,7 @@ const resizeImageForFAL = async (imageUrl: string): Promise<string> => {
       .toBuffer();
     
     // Upload resized image to B2
-    const resizedFileName = generateFileName('resized-thumbnail', 'jpg');
+    const resizedFileName = generateFileName('resized-sports-card', 'jpg');
     const resizedUrl = await uploadBase64ImageToB2(
       resizedBuffer.toString('base64'), 
       resizedFileName
@@ -371,7 +371,7 @@ const convertTo16x9ForVeo3 = async (imageUrl: string): Promise<string> => {
     }
     
     // Upload processed image to B2
-    const processedFileName = generateFileName('veo3-thumbnail', 'jpg');
+    const processedFileName = generateFileName('veo3-sports-card', 'jpg');
     const processedUrl = await uploadBase64ImageToB2(
       processedBuffer.toString('base64'), 
       processedFileName
@@ -386,35 +386,35 @@ const convertTo16x9ForVeo3 = async (imageUrl: string): Promise<string> => {
   }
 };
 
-// Thumbnail generation worker
-const thumbnailWorker = new Worker('thumbnail-generation', async (job: Job<GenerateThumbnailJob>) => {
+// Sports card generation worker
+const sportsCardWorker = new Worker('sports-card-generation', async (job: Job<GenerateSportsCardJob>) => {
   const { sport, userPhoto, jobId } = job.data;
   
   try {
-    await updateJobProgress(jobId, 'processing', 10, 'Starting thumbnail generation...');
+    await updateJobProgress(jobId, 'processing', 10, 'Starting sports card generation...');
     
-    await updateJobProgress(jobId, 'processing', 30, 'Generating thumbnail with FAL AI...');
-    const thumbnailImageUrl = await generateMusicVideoThumbnail(sport, userPhoto);
+    await updateJobProgress(jobId, 'processing', 30, 'Generating sports card with FAL AI...');
+    const sportsCardImageUrl = await generateSportsCard(sport, userPhoto);
 
-    await updateJobProgress(jobId, 'processing', 60, 'Uploading thumbnail to storage...');
-    const thumbnailFileName = generateFileName('thumbnail', 'png');
-    const thumbnailB2Url = await downloadAndUploadToB2(thumbnailImageUrl, thumbnailFileName, 'image/png');
+    await updateJobProgress(jobId, 'processing', 60, 'Uploading sports card to storage...');
+    const sportsCardFileName = generateFileName('sports-card', 'png');
+    const sportsCardB2Url = await downloadAndUploadToB2(sportsCardImageUrl, sportsCardFileName, 'image/png');
 
-    await updateJobProgress(jobId, 'completed', 100, 'Thumbnail generation complete!');
+    await updateJobProgress(jobId, 'completed', 100, 'Sports card generation complete!');
     
     return {
-      thumbnailUrl: thumbnailB2Url,
-      thumbnailImage: thumbnailImageUrl,
+      sportsCardUrl: sportsCardB2Url,
+      sportsCardImage: sportsCardImageUrl,
     };
   } catch (error) {
-    await updateJobProgress(jobId, 'failed', 0, `Thumbnail generation failed: ${error}`);
+    await updateJobProgress(jobId, 'failed', 0, `Sports card generation failed: ${error}`);
     throw error;
   }
 }, { connection: redis });
 
 // Video generation worker
 const videoWorker = new Worker('video-generation', async (job: Job<GenerateVideoJob>) => {
-  const { combinationId, thumbnailUrl, jobId } = job.data;
+  const { combinationId, sportsCardUrl, jobId } = job.data;
   
   try {
     await updateJobProgress(jobId, 'processing', 10, 'Starting video generation...');
@@ -426,26 +426,26 @@ const videoWorker = new Worker('video-generation', async (job: Job<GenerateVideo
 
     await updateJobProgress(jobId, 'processing', 30, 'Preparing image for video generation...');
     
-    // Validate thumbnail URL
-    if (!thumbnailUrl || typeof thumbnailUrl !== 'string') {
-      throw new Error("Invalid thumbnail URL provided for video generation");
+    // Validate sports card URL
+    if (!sportsCardUrl || typeof sportsCardUrl !== 'string') {
+      throw new Error("Invalid sports card URL provided for video generation");
     }
     
     // Ensure the URL is accessible
-    if (!thumbnailUrl.startsWith('http')) {
-      throw new Error("Thumbnail URL must be a valid HTTP/HTTPS URL");
+    if (!sportsCardUrl.startsWith('http')) {
+      throw new Error("Sports card URL must be a valid HTTP/HTTPS URL");
     }
     
-    // Use thumbnail directly - Kling supports dynamic aspect ratios
-    const resizedThumbnailUrl = thumbnailUrl;
+    // Use sports card directly - Kling supports dynamic aspect ratios
+    const resizedSportsCardUrl = sportsCardUrl;
     
     await updateJobProgress(jobId, 'processing', 50, 'Generating video with Kling 2.1 Master...');
-    console.log(`Generating video with thumbnail URL: ${resizedThumbnailUrl}`);
+    console.log(`Generating video with sports card URL: ${resizedSportsCardUrl}`);
     
     const result = await fal.subscribe("fal-ai/kling-video/v2.1/master/image-to-video", {
       input: {
         prompt: "Subtle breathing and natural micro-movements to bring the image to life",
-        image_url: resizedThumbnailUrl,
+        image_url: resizedSportsCardUrl,
         duration: "5",
         negative_prompt: "blur, distort, and low quality",
         cfg_scale: 0.5
@@ -596,7 +596,7 @@ const handleJobCompletion = async (jobId: string, result: any) => {
       WHERE job_id = ?
     `);
     
-    stmt.run(result.thumbnailUrl, result.videoUrl, jobId);
+    stmt.run(result.sportsCardUrl, result.videoUrl, jobId);
     console.log(`Database updated for job ${jobId}`);
   } catch (error) {
     console.error(`Failed to update database for job ${jobId}:`, error);
@@ -622,13 +622,13 @@ const handleVideoCompletion = async (combinationId: number, result: any) => {
 
 // Main workflow function (deprecated - now using immediate thumbnail generation)
 export const startMusicVideoWorkflow = async (sport: Sport, userPhoto: string): Promise<string> => {
-  const jobId = `music-video-${Date.now()}-${Math.random().toString(36).substring(2, 8)}`;
+  const jobId = `sports-video-${Date.now()}-${Math.random().toString(36).substring(2, 8)}`;
   
-  await updateJobProgress(jobId, 'pending', 0, 'Starting music video generation workflow...');
+  await updateJobProgress(jobId, 'pending', 0, 'Starting sports video generation workflow...');
   
   try {
-    // Step 1: Generate thumbnail
-    await thumbnailQueue.add('generate-thumbnail', {
+    // Step 1: Generate sports card
+    await sportsCardQueue.add('generate-sports-card', {
       sport,
       userPhoto,
       jobId,
@@ -654,7 +654,7 @@ export const startVideoGenerationWorkflow = async (combinationId: number, imageU
     // Step 1: Generate video
     await videoQueue.add('generate-video', {
       combinationId,
-      thumbnailUrl: imageUrl,
+      sportsCardUrl: imageUrl,
       jobId,
     });
     
@@ -688,7 +688,7 @@ export const recoverActiveJobs = async (): Promise<void> => {
             // Re-add the job to the queue
             await videoQueue.add('generate-video', {
               combinationId: job.combinationId,
-              thumbnailUrl: combination.generated_image,
+              sportsCardUrl: combination.generated_image,
               jobId: job.id,
             });
             
@@ -713,9 +713,9 @@ export const recoverActiveJobs = async (): Promise<void> => {
 
 // Cleanup function
 export const cleanup = async () => {
-  await thumbnailQueue.close();
+  await sportsCardQueue.close();
   await videoQueue.close();
-  await thumbnailWorker.close();
+  await sportsCardWorker.close();
   await videoWorker.close();
   await redisService.disconnect();
 };

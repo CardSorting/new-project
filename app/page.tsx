@@ -206,14 +206,14 @@ const App: React.FC = () => {
     }
   };
 
-  const handleGenerateThumbnail = useCallback(async () => {
+  const handleGenerateSportsCard = useCallback(async () => {
     if (!selectedSport) {
-      setError("Please select a sport to create a sports video.");
+      setError("Please select a sport to create a sports card.");
       return;
     }
 
     if (!userPhoto) {
-      setError("Please upload a photo to create your sports video.");
+      setError("Please upload a photo to create your sports card.");
       return;
     }
 
@@ -236,12 +236,12 @@ const App: React.FC = () => {
 
       if (!response.ok) {
         const errorData = await response.json();
-        throw new Error(errorData.error || 'Failed to create sports video thumbnail');
+        throw new Error(errorData.error || 'Failed to create sports card');
       }
 
       const result = await response.json();
       
-      // Set result with thumbnail
+      // Set result with sports card
       setGeneratedResult({
         image: result.image,
         text: result.text,
@@ -256,7 +256,7 @@ const App: React.FC = () => {
       setCurrentStep(4);
     } catch (err) {
       console.error(err);
-      setError("Failed to create your sports video thumbnail. The AI might be resting. Please try again later.");
+      setError("Failed to create your sports card. The AI might be resting. Please try again later.");
       setIsLoading(false);
     }
   }, [selectedSport, userPhoto]);
@@ -299,7 +299,7 @@ const App: React.FC = () => {
     }
   }, [currentCombinationId, generatedResult]);
 
-  const canGenerateThumbnail = selectedSport && userPhoto && !isLoading;
+  const canGenerateSportsCard = selectedSport && userPhoto && !isLoading;
   const canGenerateVideo = currentCombinationId && generatedResult && !isLoading && !generatedResult.videoUrl;
 
   // Determine current step for progress indicator (removed - using state instead)
@@ -321,11 +321,11 @@ const App: React.FC = () => {
               <div className="absolute inset-0 w-10 h-10 bg-teal-400 rounded-full opacity-20 animate-ping"></div>
             </div>
             <h1 className="text-5xl sm:text-6xl lg:text-7xl font-bold tracking-tight bg-gradient-to-r from-teal-300 via-purple-300 to-sky-400 text-transparent bg-clip-text animate-pulse">
-              Music Video Generator AI
+              Sports Video Generator AI
             </h1>
           </div>
           <p className="mt-6 text-xl text-slate-300 max-w-3xl mx-auto leading-relaxed">
-            Upload your photo, select an instrument, and watch AI create an amazing music video thumbnail of you performing!
+            Upload your photo, select a sport, and watch AI create an amazing sports video thumbnail of you in action!
           </p>
           <div className="mt-6 flex items-center justify-center gap-2 text-sm text-slate-400">
             <div className="w-2 h-2 bg-teal-400 rounded-full animate-pulse"></div>
@@ -343,12 +343,12 @@ const App: React.FC = () => {
             userPhoto={userPhoto}
             onPhotoSelect={handlePhotoSelect}
             generatedResult={generatedResult}
-            onGenerateThumbnail={handleGenerateThumbnail}
+            onGenerateSportsCard={handleGenerateSportsCard}
             onGenerateVideo={handleGenerateVideo}
             isLoading={isLoading}
             error={error}
             jobProgress={jobProgress}
-            canGenerateThumbnail={Boolean(canGenerateThumbnail)}
+            canGenerateSportsCard={Boolean(canGenerateSportsCard)}
             canGenerateVideo={Boolean(canGenerateVideo)}
             isGeneratingVideo={Boolean(isLoading && currentJobId !== null)}
             onRandomizeSport={handleRandomize}
