@@ -1,5 +1,5 @@
 
-export type SportCategory = 'Team Sports' | 'Individual Sports' | 'Combat Sports' | 'Water Sports' | 'Winter Sports' | 'Extreme Sports';
+export type SportCategory = 'Team Sports' | 'Summer Sports' | 'Indoor Sports' | 'Combat Sports' | 'Water Sports' | 'Winter Sports' | 'Extreme Sports';
 
 export interface Sport {
   name: string;
@@ -16,6 +16,15 @@ export interface Team {
   logoUrl?: string;
 }
 
+export interface SportGear {
+  name: string;
+  sport: string;
+  category: string; // e.g., 'Clothing', 'Equipment', 'Protection'
+  description?: string;
+  colors: string[];
+  imageUrl?: string;
+}
+
 export interface PlayerInfo {
   name: string;
   jerseyNumber?: number;
@@ -30,6 +39,7 @@ export interface GeneratedResult {
   playerInfo?: PlayerInfo; // Player information for the sport card
   selectedSport?: Sport; // Selected sport
   selectedTeam?: Team; // Selected team
+  selectedGear?: SportGear; // Selected gear for individual sports
 }
 
 
